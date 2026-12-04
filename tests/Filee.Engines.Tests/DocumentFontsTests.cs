@@ -65,6 +65,28 @@ public class DocumentFontsTests
     }
 
     [Fact]
+    public void After_a_refresh_every_font_is_checked_again_not_only_the_missing_ones()
+    {
+        var path = Package(new Dictionary<string, string>
+        {
+            ["ppt/slides/slide1.xml"] = "<root><latin typeface=\"Roboto\"/><latin typeface=\"Roboto Mono\"/></root>",
+        });
+        try
+        {
+            // Roboto Mono was installed when Filee read the fonts; since then Roboto was installed and Roboto Mono removed.
+            var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Roboto Mono" };
+            void Refresh()
+            {
+                installed.Add("Roboto");
+                installed.Remove("Roboto Mono");
+            }
+
+            Assert.Equal(["Roboto Mono"], DocumentFonts.Missing(path, installed.Contains, Refresh));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Fonts_are_not_read_again_when_none_is_missing()
     {
         var path = Package(new Dictionary<string, string>

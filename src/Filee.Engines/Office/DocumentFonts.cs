@@ -54,11 +54,13 @@ internal static class DocumentFonts
         {
             if (!PackageExtensions.Contains(Path.GetExtension(path)))
                 return [];
-            var missing = Absent(Referenced(path), installed);
+            var referenced = Referenced(path);
+            var missing = Absent(referenced, installed);
             if (missing.Count > 0 && refresh is not null)
             {
+                // Every font again, with the new list: one that was there before may be gone now.
                 refresh();
-                missing = Absent(missing, installed);
+                missing = Absent(referenced, installed);
             }
             return missing;
         }
